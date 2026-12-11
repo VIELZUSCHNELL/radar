@@ -16,6 +16,13 @@ main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
 	border: 1px solid var(--radar-schnell);
 	background: color-mix(in srgb, var(--radar-schnell) 12%, transparent);
 }
+/* Inhalt der WordPress-Startseite (oben) */
+.startseite { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 0; }
+.startseite__inhalt img { max-width: 100%; height: auto; }
+.startseite__inhalt .alignfull, .startseite__inhalt .alignwide { max-width: 100%; margin-left: 0; margin-right: 0; }
+.startseite__beitrag { margin-bottom: 1.5rem; }
+.startseite__datum { margin: 0; font-size: .85em; color: var(--radar-text-2, #666); }
+.startseite + main { border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); margin-top: 1.5rem; }
 .fuss { margin-top: 2rem; font-size: .8em; color: var(--radar-text-2); }
 .radar-statistik__filter button { font: inherit; padding: .25em .7em; cursor: pointer; }
 .radar-statistik__tabelle { margin-bottom: 1.5rem; }
