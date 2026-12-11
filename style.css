@@ -1,0 +1,90 @@
+/* Radar-Statistik für GitHub Pages – Gestaltung wie der WordPress-Block */
+:root { color-scheme: light dark; }
+body {
+	margin: 0;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	line-height: 1.5;
+	background: Canvas;
+	color: CanvasText;
+}
+main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+.kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; margin-bottom: 1rem; }
+.kopf h1 { margin: 0; font-size: 1.6rem; }
+.stand { margin: 0; font-size: .85em; color: var(--radar-text-2); }
+.fehler {
+	margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 8px;
+	border: 1px solid var(--radar-schnell);
+	background: color-mix(in srgb, var(--radar-schnell) 12%, transparent);
+}
+.fuss { margin-top: 2rem; font-size: .8em; color: var(--radar-text-2); }
+.radar-statistik__filter button { font: inherit; padding: .25em .7em; cursor: pointer; }
+.radar-statistik__tabelle { margin-bottom: 1.5rem; }
+.radar-statistik__tabelle caption small { font-weight: 400; color: var(--radar-text-2); }
+.radar-statistik__tabelle a { color: inherit; }
+
+/* Block „Radar-Statistik“ – Farben über CSS-Variablen anpassbar */
+.radar-statistik {
+	--radar-ok: #257de0;
+	--radar-schnell: #dc3c3d;
+	--radar-linie: color-mix(in srgb, currentColor 15%, transparent);
+	--radar-text-2: color-mix(in srgb, currentColor 65%, transparent);
+	--radar-flaeche: color-mix(in srgb, currentColor 5%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+	.radar-statistik { --radar-ok: #338ced; }
+}
+.radar-statistik__filter { margin-bottom: 1rem; }
+.radar-statistik__filter select { margin-left: .5em; padding: .3em .5em; font: inherit; }
+.radar-statistik__titel { margin: 0 0 .75rem; }
+.radar-statistik__ort { font-weight: normal; color: var(--radar-text-2); }
+
+.radar-statistik__kacheln {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: .75rem;
+	margin-bottom: 1.5rem;
+}
+.radar-statistik__kachel {
+	display: flex;
+	flex-direction: column;
+	padding: .9rem 1rem;
+	border: 1px solid var(--radar-linie);
+	border-radius: 8px;
+	background: var(--radar-flaeche);
+}
+.radar-statistik__kachel--schnell { border-left: 4px solid var(--radar-schnell); }
+.radar-statistik__wert { font-size: 2em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.radar-statistik__wert small { font-size: .45em; font-weight: 400; color: var(--radar-text-2); }
+.radar-statistik__label { font-size: .85em; color: var(--radar-text-2); }
+
+.radar-statistik__diagramm { margin: 0 0 1.5rem; }
+.radar-statistik__diagramm figcaption {
+	display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem;
+	font-weight: 600; margin-bottom: .25rem;
+}
+.radar-statistik__legende { display: flex; gap: 1rem; font-weight: 400; font-size: .85em; }
+.radar-statistik__farbe { display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin-right: .35em; vertical-align: -.05em; }
+.radar-statistik__farbe--ok { background: var(--radar-ok); }
+.radar-statistik__farbe--schnell { background: var(--radar-schnell); }
+.radar-statistik svg { width: 100%; height: auto; display: block; overflow: visible; }
+.radar-statistik__gitter { stroke: var(--radar-linie); stroke-width: 1; }
+.radar-statistik__grundlinie { stroke: var(--radar-text-2); stroke-width: 1; }
+.radar-statistik__achse { fill: var(--radar-text-2); font-size: 12px; }
+.radar-statistik__ok { fill: var(--radar-ok); }
+.radar-statistik__schnell { fill: var(--radar-schnell); }
+.radar-statistik__treffer { fill: transparent; }
+.radar-statistik__balken:hover .radar-statistik__treffer { fill: var(--radar-flaeche); }
+.radar-statistik__details { font-size: .85em; margin-top: .5rem; }
+.radar-statistik__details table { border-collapse: collapse; margin-top: .5rem; }
+.radar-statistik__details td, .radar-statistik__details th { padding: .2em .8em .2em 0; text-align: right; }
+
+.radar-statistik__tabelle { overflow-x: auto; }
+.radar-statistik__tabelle table { width: 100%; border-collapse: collapse; font-size: .95em; }
+.radar-statistik__tabelle caption { text-align: left; font-weight: 600; margin-bottom: .4rem; }
+.radar-statistik__tabelle th,
+.radar-statistik__tabelle td { padding: .45em .6em; border-bottom: 1px solid var(--radar-linie); text-align: left; white-space: nowrap; }
+.radar-statistik__tabelle .zahl { text-align: right; font-variant-numeric: tabular-nums; }
+.radar-statistik__tabelle tr.ist-aktiv td { background: var(--radar-flaeche); font-weight: 600; }
+.radar-statistik__filter { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
+.radar-statistik__filter input[type="date"] { margin-left: .5em; padding: .25em .4em; font: inherit; }
+.radar-statistik__plus { color: var(--radar-schnell); font-weight: 600; }

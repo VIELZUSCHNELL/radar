@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar-Statistik</title>
+<meta name="description" content="Fahrzeuge und Geschwindigkeiten der Radar-Messanlage">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="radar-statistik">
+	<header class="kopf">
+		<h1>Radar-Statistik</h1>
+		<p class="stand" id="stand">Daten werden geladen …</p>
+	</header>
+
+	<div class="fehler" id="fehler" role="alert" hidden></div>
+
+	<form class="radar-statistik__filter" id="filter">
+		<label id="ort-feld" hidden>Standort
+			<select id="ort"><option value="">alle Standorte</option></select>
+		</label>
+		<label>Tag
+			<input type="date" id="tag">
+		</label>
+		<button type="button" id="neueste" hidden>neuester Tag</button>
+	</form>
+
+	<h2 class="radar-statistik__titel" id="titel"></h2>
+
+	<div class="radar-statistik__kacheln">
+		<div class="radar-statistik__kachel">
+			<span class="radar-statistik__wert" id="k-anzahl">–</span>
+			<span class="radar-statistik__label">Fahrzeuge</span>
+		</div>
+		<div class="radar-statistik__kachel radar-statistik__kachel--schnell">
+			<span class="radar-statistik__wert" id="k-zu">–</span>
+			<span class="radar-statistik__label" id="k-zu-label">zu schnell</span>
+		</div>
+		<div class="radar-statistik__kachel">
+			<span class="radar-statistik__wert"><span id="k-max">–</span><small> km/h</small></span>
+			<span class="radar-statistik__label" id="k-max-label">Höchstwert</span>
+		</div>
+		<div class="radar-statistik__kachel">
+			<span class="radar-statistik__wert"><span id="k-v85">–</span><small> km/h</small></span>
+			<span class="radar-statistik__label">V85 (85 % fahren langsamer)</span>
+		</div>
+	</div>
+
+	<figure class="radar-statistik__diagramm">
+		<figcaption>
+			Fahrzeuge je Stunde
+			<span class="radar-statistik__legende">
+				<span><i class="radar-statistik__farbe radar-statistik__farbe--ok"></i>im Limit</span>
+				<span><i class="radar-statistik__farbe radar-statistik__farbe--schnell"></i>zu schnell</span>
+			</span>
+		</figcaption>
+		<svg id="diagramm" viewBox="0 0 720 214" role="img" aria-label="Fahrzeuge je Stunde"></svg>
+		<details class="radar-statistik__details">
+			<summary>Werte als Tabelle</summary>
+			<table>
+				<thead><tr><th>Stunde</th><th>Fahrzeuge</th><th>zu schnell</th><th>max. km/h</th></tr></thead>
+				<tbody id="stunden-tabelle"></tbody>
+			</table>
+		</details>
+	</figure>
+
+	<div class="radar-statistik__tabelle">
+		<table>
+			<caption>Letzte 14 Tage <small>(Datum anklicken für Details)</small></caption>
+			<thead>
+				<tr>
+					<th scope="col">Datum</th>
+					<th scope="col">Standort</th>
+					<th scope="col">Limit</th>
+					<th scope="col" class="zahl">Fahrzeuge</th>
+					<th scope="col" class="zahl">zu schnell</th>
+					<th scope="col" class="zahl">Max</th>
+					<th scope="col" class="zahl">V85</th>
+				</tr>
+			</thead>
+			<tbody id="tage"></tbody>
+		</table>
+	</div>
+
+	<div class="radar-statistik__tabelle">
+		<table>
+			<caption id="zs-titel">Zu schnelle Fahrzeuge</caption>
+			<thead>
+				<tr>
+					<th scope="col">Datum</th>
+					<th scope="col">Uhrzeit</th>
+					<th scope="col" class="zahl">Geschwindigkeit</th>
+					<th scope="col" class="zahl">Limit</th>
+					<th scope="col" class="zahl">zu schnell um</th>
+					<th scope="col">Standort</th>
+				</tr>
+			</thead>
+			<tbody id="zs"></tbody>
+		</table>
+	</div>
+
+	<footer class="fuss">
+		Messung mit Radarsensor, Übertragung per LoRa. Die Seite aktualisiert sich alle 5 Minuten von selbst.
+	</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
