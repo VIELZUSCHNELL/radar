@@ -8,11 +8,16 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section class="startseite" id="startseite" hidden>
-	<div class="startseite__inhalt" id="startseite-inhalt"></div>
+<nav class="menue" aria-label="Hauptmenü">
+	<a href="#start" id="menue-start">Start</a>
+	<a href="#statistik" id="menue-statistik">Statistik</a>
+</nav>
+
+<section class="startseite" id="ansicht-start">
+	<div class="startseite__inhalt" id="startseite-inhalt"><p class="startseite__hinweis">Inhalt wird geladen …</p></div>
 </section>
 
-<main class="radar-statistik">
+<main class="radar-statistik" id="ansicht-statistik" hidden>
 	<header class="kopf">
 		<h1>Radar-Statistik</h1>
 		<p class="stand" id="stand">Daten werden geladen …</p>

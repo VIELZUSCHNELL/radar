@@ -53,7 +53,7 @@ function auswahlSetzen(neu) {
 		if (v) p.set(k, v); else p.delete(k);
 	}
 	const qs = p.toString();
-	history.pushState(null, '', qs ? '?' + qs : location.pathname);
+	history.pushState(null, '', (qs ? '?' + qs : location.pathname) + '#statistik');
 	laden();
 }
 window.addEventListener('popstate', laden);
@@ -207,7 +207,7 @@ function tagesTabelle(d) {
 		const a = el('a', kurzDatum(t.datum));
 		const p = new URLSearchParams(location.search);
 		p.set('tag', t.datum);
-		a.href = '?' + p.toString();
+		a.href = '?' + p.toString() + '#statistik';
 		a.addEventListener('click', (ev) => {
 			ev.preventDefault();
 			auswahlSetzen({ tag: t.datum });
@@ -301,17 +301,46 @@ async function startseiteLaden() {
 
 		const ziel = $('startseite-inhalt');
 		ziel.replaceChildren(bereinigen(d.html));
-		// Links zu WordPress in neuem Tab öffnen.
-		ziel.querySelectorAll('a[href^="http"]').forEach((a) => {
-			a.target = '_blank';
-			a.rel = 'noopener';
+		ziel.querySelectorAll('a[href]').forEach((a) => {
+			let pfad = '';
+			try { pfad = new URL(a.getAttribute('href'), location.href).pathname; } catch (e) { return; }
+			if (RADAR_LINK.test(pfad)) {
+				// Link auf die WordPress-Radar-Seite → Statistik hier auf der Seite.
+				a.href = '#statistik';
+				a.removeAttribute('target');
+			} else if (/^https?:/i.test(a.href)) {
+				// Andere Links zu WordPress in neuem Tab öffnen.
+				a.target = '_blank';
+				a.rel = 'noopener';
+			}
 		});
-		if (d.titel) document.title = d.titel + ' – Radar-Statistik';
-		$('startseite').hidden = false;
+		if (d.titel) seitenTitel = d.titel;
+		ansichtZeigen();
 	} catch (e) {
 		console.error('Startseite:', e); // Statistik läuft trotzdem weiter.
+		$('startseite-inhalt').replaceChildren(el('p', 'Die Startseite konnte nicht geladen werden. Die Statistik findest du oben im Menü.', 'startseite__hinweis'));
 	}
 }
+
+// ----- Zwei Seiten: Start und Statistik (#start / #statistik) -------------
+// Links der Startseite, die auf diese WordPress-Seite zeigen, öffnen die Statistik.
+const RADAR_LINK = /\/radar\/?$/i;
+let seitenTitel = '';
+function ansichtZeigen() {
+	const p = new URLSearchParams(location.search);
+	const statistik = location.hash === '#statistik' || (location.hash !== '#start' && (p.has('tag') || p.has('ort')));
+	$('ansicht-start').hidden = statistik;
+	$('ansicht-statistik').hidden = !statistik;
+	$('menue-start').toggleAttribute('aria-current', false);
+	$('menue-statistik').toggleAttribute('aria-current', false);
+	$(statistik ? 'menue-statistik' : 'menue-start').setAttribute('aria-current', 'page');
+	document.title = (statistik ? 'Statistik' : (seitenTitel || 'Start')) + ' – Radar';
+}
+window.addEventListener('hashchange', () => {
+	ansichtZeigen();
+	window.scrollTo(0, 0);
+});
+window.addEventListener('popstate', ansichtZeigen);
 
 // ----- Bedienung ----------------------------------------------------------
 $('ort').addEventListener('change', (e) => auswahlSetzen({ ort: e.target.value }));
@@ -319,6 +348,7 @@ $('tag').addEventListener('change', (e) => auswahlSetzen({ tag: e.target.value }
 $('neueste').addEventListener('click', () => auswahlSetzen({ tag: '' }));
 $('filter').addEventListener('submit', (e) => e.preventDefault());
 
+ansichtZeigen();
 startseiteLaden();
 laden();
 setInterval(laden, AKTUALISIEREN_MIN * 60 * 1000);
