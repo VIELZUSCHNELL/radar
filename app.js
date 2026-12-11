@@ -1,12 +1,15 @@
 /*
  * Radar-Statistik für GitHub Pages
- * Holt die Daten vom WordPress-Plugin „Radar-Statistik“ (ab Version 1.2.0)
- * über den öffentlichen Endpunkt radar/v1/oeffentlich.
+ * Holt die Daten über einen Cloudflare Worker vom WordPress-Plugin
+ * „Radar-Statistik“ (ab Version 1.3.0).
  */
 
 // ===== Einstellungen ======================================================
-// Adresse des WordPress-Endpunkts (Form ?rest_route= funktioniert auch ohne Permalinks).
-const API_URL = 'https://wordpress.hydrox.info/?rest_route=/radar/v1/oeffentlich';
+// Adresse des Cloudflare Workers (holt die Daten von WordPress, siehe cloudflare_worker.js).
+const WORKER_URL = 'https://radar.fleissiger-beamter.workers.dev';
+const API_URL = WORKER_URL + '/daten';
+// Inhalt der WordPress-Startseite oben anzeigen ('' = nicht anzeigen).
+const STARTSEITE_URL = WORKER_URL + '/startseite';
 const AKTUALISIEREN_MIN = 5;     // automatisch neu laden alle x Minuten
 const TABELLE_TAGE = 14;         // Tage in der Tagestabelle
 const ZU_SCHNELL_TAGE = 7;       // Tage in der Liste zu schneller Fahrzeuge
@@ -255,14 +258,71 @@ function zuSchnell(d) {
 	});
 }
 
+// ----- Inhalt der WordPress-Startseite --------------------------------------
+// Unsichere Teile entfernen (Skripte, onclick=…, javascript:-Links), Rest übernehmen.
+function bereinigen(html) {
+	const doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+	doc.querySelectorAll('script, noscript, object, embed, base, meta, link, form').forEach((e) => e.remove());
+	doc.querySelectorAll('*').forEach((e) => {
+		for (const a of [...e.attributes]) {
+			const n = a.name.toLowerCase();
+			if (n.startsWith('on')) e.removeAttribute(a.name);
+			else if (['href', 'src', 'action', 'formaction', 'xlink:href'].includes(n) && /^\s*(javascript|data|vbscript):/i.test(a.value) && !(n === 'src' && /^\s*data:image\//i.test(a.value))) e.removeAttribute(a.name);
+		}
+		if (e.tagName === 'IFRAME' && !/^https:\/\//i.test(e.getAttribute('src') || '')) e.remove();
+	});
+	return doc.body.firstChild;
+}
+
+async function startseiteLaden() {
+	if (!STARTSEITE_URL) return;
+	try {
+		const antwort = await fetch(STARTSEITE_URL, { headers: { Accept: 'application/json' }, cache: 'no-cache' });
+		if (!antwort.ok) throw new Error('Fehler ' + antwort.status);
+		const d = await antwort.json();
+		if (!d || !d.ok || !d.html) return;
+
+		// Stile von WordPress (nur vom selben Server wie die API).
+		const wpHost = new URL(STARTSEITE_URL).origin;
+		if (!document.getElementById('wp-global-css')) {
+			(d.css_urls || []).filter((u) => u.startsWith(wpHost + '/')).forEach((u) => {
+				const l = document.createElement('link');
+				l.rel = 'stylesheet';
+				l.href = u;
+				document.head.insertBefore(l, document.head.querySelector('link[href="style.css"]'));
+			});
+			if (d.css) {
+				const st = document.createElement('style');
+				st.id = 'wp-global-css';
+				st.textContent = d.css;
+				document.head.insertBefore(st, document.head.querySelector('link[href="style.css"]'));
+			}
+		}
+
+		const ziel = $('startseite-inhalt');
+		ziel.replaceChildren(bereinigen(d.html));
+		// Links zu WordPress in neuem Tab öffnen.
+		ziel.querySelectorAll('a[href^="http"]').forEach((a) => {
+			a.target = '_blank';
+			a.rel = 'noopener';
+		});
+		if (d.titel) document.title = d.titel + ' – Radar-Statistik';
+		$('startseite').hidden = false;
+	} catch (e) {
+		console.error('Startseite:', e); // Statistik läuft trotzdem weiter.
+	}
+}
+
 // ----- Bedienung ----------------------------------------------------------
 $('ort').addEventListener('change', (e) => auswahlSetzen({ ort: e.target.value }));
 $('tag').addEventListener('change', (e) => auswahlSetzen({ tag: e.target.value }));
 $('neueste').addEventListener('click', () => auswahlSetzen({ tag: '' }));
 $('filter').addEventListener('submit', (e) => e.preventDefault());
 
+startseiteLaden();
 laden();
 setInterval(laden, AKTUALISIEREN_MIN * 60 * 1000);
+setInterval(startseiteLaden, 30 * 60 * 1000);
 // Beim Zurückkehren in den Tab sofort aktualisieren.
 document.addEventListener('visibilitychange', () => {
 	if (document.visibilityState === 'visible') laden();
