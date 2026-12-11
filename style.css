@@ -7,7 +7,16 @@ body {
 	background: Canvas;
 	color: CanvasText;
 }
-main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+main { max-width: 1400px; margin: 0 auto; padding: 1.25rem 1.5rem 2rem; }
+/* Statistik immer mit eigener Schrift, unabhängig vom WordPress-Theme */
+main.radar-statistik {
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font-size: 16px; font-weight: 400; line-height: 1.5; letter-spacing: normal;
+}
+main.radar-statistik h1 { font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin: 0; }
+main.radar-statistik h2 { font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+main.radar-statistik table { font-size: .95rem; }
+main.radar-statistik caption { font-size: 1rem; }
 .kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; margin-bottom: 1rem; }
 .kopf h1 { margin: 0; font-size: 1.6rem; }
 .stand { margin: 0; font-size: .85em; color: var(--radar-text-2); }
@@ -17,7 +26,7 @@ main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
 	background: color-mix(in srgb, var(--radar-schnell) 12%, transparent);
 }
 /* Inhalt der WordPress-Startseite (oben) */
-.startseite { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 0; }
+.startseite { max-width: 1400px; margin: 0 auto; padding: 1.25rem 1rem 0; }
 .startseite__inhalt img { max-width: 100%; height: auto; }
 .startseite__inhalt .alignfull, .startseite__inhalt .alignwide { max-width: 100%; margin-left: 0; margin-right: 0; }
 .startseite__beitrag { margin-bottom: 1.5rem; }
@@ -26,6 +35,7 @@ main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
 
 /* Menü oben, zentriert */
 .menue {
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px;
 	display: flex; justify-content: center; gap: .5rem;
 	padding: .75rem 1rem;
 	border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);

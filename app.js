@@ -294,7 +294,10 @@ async function startseiteLaden() {
 			if (d.css) {
 				const st = document.createElement('style');
 				st.id = 'wp-global-css';
-				st.textContent = d.css;
+				// Nur auf die Start-Ansicht anwenden (sonst ändert das Theme Schrift/Abstände der Statistik).
+				// :root, html und body des Themes gelten dann für den Start-Bereich.
+				const scoped = d.css.replace(/(^|[},;\s])(:root|html|body)(?=\s*[,{:\s.[])/g, '$1:scope');
+				st.textContent = '@scope (#ansicht-start) {\n' + scoped + '\n}';
 				document.head.insertBefore(st, document.head.querySelector('link[href="style.css"]'));
 			}
 		}
