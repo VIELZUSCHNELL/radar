@@ -31,11 +31,12 @@ main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
 	border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
 .menue a {
-	padding: .4em 1.1em; border-radius: 999px;
-	color: inherit; text-decoration: none; font-weight: 600;
+	padding: .3em .9em;
+	color: inherit; text-decoration: none; font-weight: 400;
+	background: none; border: 0;
 }
-.menue a:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
-.menue a[aria-current="page"] { background: #257de0; color: #fff; }
+.menue a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.menue a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 2px; }
 .fuss { margin-top: 2rem; font-size: .8em; color: var(--radar-text-2); }
 .radar-statistik__filter button { font: inherit; padding: .25em .7em; cursor: pointer; }
 .radar-statistik__tabelle { margin-bottom: 1.5rem; }
