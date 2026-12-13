@@ -123,7 +123,7 @@ function anzeigen(d) {
 
 		$('k-anzahl').textContent = zahl.format(k.anzahl);
 		$('k-zu').textContent = zahl.format(k.zu_schnell);
-		$('k-zu-label').textContent = 'zu schnell (' + k.prozent + ' %)';
+		$('k-zu-label').textContent = 'Zu schnelle Fahrzeuge (' + k.prozent + ' %)';
 		$('k-max').textContent = k.anzahl ? k.max : '–';
 		$('k-max-label').textContent = 'Höchstwert' + (k.max_zeit && k.anzahl ? ' um ' + k.max_zeit : '');
 		$('k-v85').textContent = k.v85 !== null && k.anzahl ? k.v85 : '–';
