@@ -239,7 +239,7 @@ function zuSchnell(d) {
 		+ (d.zu_schnell.length >= 200 ? ' – nur die neuesten 200' : '');
 	if (!d.zu_schnell.length) {
 		const td = el('td', 'Keine zu schnellen Fahrzeuge in diesem Zeitraum.');
-		td.colSpan = 6;
+		td.colSpan = 7;
 		tbody.appendChild(zeile([td]));
 		return;
 	}
@@ -254,6 +254,7 @@ function zuSchnell(d) {
 			el('td', z.limit, 'zahl'),
 			el('td', diff > 0 ? '+' + diff + ' km/h' : '–', 'zahl radar-statistik__plus'),
 			el('td', z.standort),
+			el('td', z.entfernung != null ? z.entfernung + ' m' : '–', 'zahl'),   // fehlt bei alten Einträgen
 		]));
 	});
 }

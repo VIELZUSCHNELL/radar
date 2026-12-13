@@ -86,7 +86,7 @@ main.radar-statistik caption { font-size: 1rem; }
 .radar-statistik__kachel--schnell { border-left: 4px solid var(--radar-schnell); }
 .radar-statistik__wert { font-size: 2em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .radar-statistik__wert small { font-size: .45em; font-weight: 400; color: var(--radar-text-2); }
-.radar-statistik__label { font-size: .85em; color: var(--radar-text-2); }
+.radar-statistik__label { font-size: .85em; color: var(--radar-text-2); margin-bottom: .2rem; }
 
 .radar-statistik__diagramm { margin: 0 0 1.5rem; }
 .radar-statistik__diagramm figcaption {
