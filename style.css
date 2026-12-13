@@ -119,3 +119,10 @@ main.radar-statistik caption { font-size: 1rem; }
 .radar-statistik__filter { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
 .radar-statistik__filter input[type="date"] { margin-left: .5em; padding: .25em .4em; font: inherit; }
 .radar-statistik__plus { color: var(--radar-schnell); font-weight: 600; }
+
+/* Sortierbare Spalten (13.12.2026) */
+th.radar-sortierbar { cursor: pointer; user-select: none; white-space: nowrap; }
+th.radar-sortierbar:hover { text-decoration: underline; }
+th.radar-sortierbar::after { content: " \2195"; opacity: .35; font-weight: 400; }
+th.radar-sortierbar[aria-sort="ascending"]::after { content: " \25B2"; opacity: .8; }
+th.radar-sortierbar[aria-sort="descending"]::after { content: " \25BC"; opacity: .8; }

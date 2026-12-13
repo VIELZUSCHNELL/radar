@@ -132,6 +132,7 @@ function anzeigen(d) {
 	diagramm(d.stunden || [], d.tag);
 	tagesTabelle(d);
 	zuSchnell(d);
+	window.radarTabellenSortieren?.erneut();      // gewählte Sortierung beibehalten
 }
 
 // ----- Stundendiagramm (SVG, wie im WordPress-Block) ------------------------
@@ -214,6 +215,7 @@ function tagesTabelle(d) {
 			window.scrollTo({ top: 0, behavior: 'smooth' });
 		});
 		const datum = el('td');
+		datum.dataset.wert = t.datum;                 // zum Sortieren
 		datum.appendChild(a);
 		const pct = t.anzahl ? Math.round(100 * t.zu_schnell / t.anzahl) : 0;
 		const tr = zeile([
@@ -239,7 +241,7 @@ function zuSchnell(d) {
 		+ (d.zu_schnell.length >= 200 ? ' – nur die neuesten 200' : '');
 	if (!d.zu_schnell.length) {
 		const td = el('td', 'Keine zu schnellen Fahrzeuge in diesem Zeitraum.');
-		td.colSpan = 7;
+		td.colSpan = 8;
 		tbody.appendChild(zeile([td]));
 		return;
 	}
@@ -247,14 +249,17 @@ function zuSchnell(d) {
 		const diff = z.kmh - z.limit;
 		const kmh = el('td', ' km/h', 'zahl');
 		kmh.prepend(el('strong', z.kmh));
+		const datum = el('td', kurzDatum(z.zeitpunkt.slice(0, 10)));
+		datum.dataset.wert = z.zeitpunkt;             // zum Sortieren
 		tbody.appendChild(zeile([
-			el('td', kurzDatum(z.zeitpunkt.slice(0, 10))),
+			datum,
 			el('td', z.zeitpunkt.slice(11, 19)),
 			kmh,
 			el('td', z.limit, 'zahl'),
 			el('td', diff > 0 ? '+' + diff + ' km/h' : '–', 'zahl radar-statistik__plus'),
 			el('td', z.standort),
 			el('td', z.entfernung != null ? z.entfernung + ' m' : '–', 'zahl'),   // fehlt bei alten Einträgen
+			el('td', z.richtung === 'k' ? 'kommt' : z.richtung === 'g' ? 'geht' : '–'),
 		]));
 	});
 }
@@ -361,3 +366,107 @@ setInterval(startseiteLaden, 30 * 60 * 1000);
 document.addEventListener('visibilitychange', () => {
 	if (document.visibilityState === 'visible') laden();
 });
+
+// ----- Tabellen sortieren (gleicher Code wie sortieren.js im WP-Plugin) -----
+/**
+ * Radar-Statistik: Tabellen per Klick auf die Spaltenüberschrift sortieren
+ * (1. Klick aufsteigend, 2. Klick absteigend). Gleiche Datei im WP-Plugin
+ * (beide Blöcke) und – eingebaut in app.js – auf der GitHub-Seite. 13.12.2026
+ *
+ * Sortiert wird nach data-wert der Zelle, sonst nach dem sichtbaren Text.
+ * Zahlen ("63 km/h", "+13 km/h", "1.234", "9 (11 %)") werden als Zahl verglichen,
+ * leere Werte und "–" kommen immer ans Ende.
+ */
+( function () {
+	if ( window.radarTabellenSortieren ) {
+		return; // schon geladen (beide Blöcke auf einer Seite)
+	}
+
+	function zellWert( tr, i ) {
+		const td = tr.cells[ i ];
+		if ( ! td ) {
+			return '';
+		}
+		const w = td.dataset.wert !== undefined ? td.dataset.wert : td.textContent;
+		return w.trim() === '–' ? '' : w.trim();
+	}
+	function alsZahl( w ) {
+		const m = /^[+-]?\d[\d.]*(,\d+)?/.exec( w );
+		if ( ! m || /^\d{4}-\d{2}-\d{2}/.test( w ) || /^\d{1,2}:\d{2}/.test( w ) ) {
+			return null;
+		}
+		return parseFloat( m[ 0 ].replace( /\./g, '' ).replace( ',', '.' ) );
+	}
+	function vergleiche( a, b ) {
+		if ( a === '' || b === '' ) {
+			return a === b ? 0 : a === '' ? 1 : -1;
+		}
+		const za = alsZahl( a ), zb = alsZahl( b );
+		if ( za !== null && zb !== null ) {
+			return za - zb;
+		}
+		return a.localeCompare( b, 'de', { numeric: true } );
+	}
+	function anwenden( table ) {
+		const i = parseInt( table.dataset.sortSpalte, 10 );
+		if ( isNaN( i ) || ! table.tBodies[ 0 ] ) {
+			return;
+		}
+		const ab = table.dataset.sortRichtung === 'ab';
+		const tbody = table.tBodies[ 0 ];
+		const zeilen = Array.from( tbody.rows );
+		if ( zeilen.length < 2 ) {
+			return;
+		}
+		zeilen
+			.map( ( tr, n ) => ( { tr, n, w: zellWert( tr, i ) } ) )
+			.sort( ( x, y ) => {
+				let c = vergleiche( x.w, y.w );
+				if ( ab && x.w !== '' && y.w !== '' ) {
+					c = -c; // leere Werte bleiben auch absteigend unten
+				}
+				return c || x.n - y.n;
+			} )
+			.forEach( ( z ) => tbody.appendChild( z.tr ) );
+	}
+	function klick( table, i ) {
+		const gleich = table.dataset.sortSpalte === String( i );
+		table.dataset.sortSpalte = i;
+		table.dataset.sortRichtung = gleich && table.dataset.sortRichtung === 'auf' ? 'ab' : 'auf';
+		table.querySelectorAll( 'thead th' ).forEach( ( th, n ) => {
+			th.setAttribute( 'aria-sort', n === i ? ( table.dataset.sortRichtung === 'auf' ? 'ascending' : 'descending' ) : 'none' );
+		} );
+		anwenden( table );
+	}
+	function einrichten( wurzel ) {
+		( wurzel || document ).querySelectorAll( '.radar-statistik__tabelle table, .radar-statistik__details table' ).forEach( ( table ) => {
+			if ( table.dataset.sortierbar ) {
+				return;
+			}
+			table.dataset.sortierbar = '1';
+			table.querySelectorAll( 'thead th' ).forEach( ( th, i ) => {
+				th.classList.add( 'radar-sortierbar' );
+				th.tabIndex = 0;
+				th.setAttribute( 'aria-sort', 'none' );
+				th.title = ( th.title ? th.title + ' – ' : '' ) + 'Klicken zum Sortieren';
+				th.addEventListener( 'click', () => klick( table, i ) );
+				th.addEventListener( 'keydown', ( e ) => {
+					if ( e.key === 'Enter' || e.key === ' ' ) {
+						e.preventDefault();
+						klick( table, i );
+					}
+				} );
+			} );
+		} );
+	}
+	// Nach neuem Inhalt (GitHub-Seite lädt alle 5 min neu) die gewählte Sortierung wieder anwenden.
+	function erneut() {
+		document.querySelectorAll( 'table[data-sort-spalte]' ).forEach( anwenden );
+	}
+	window.radarTabellenSortieren = { einrichten, erneut };
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', () => einrichten( document ) );
+	} else {
+		einrichten( document );
+	}
+}() );
