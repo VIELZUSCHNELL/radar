@@ -129,3 +129,12 @@ th.radar-sortierbar:hover { text-decoration: underline; }
 th.radar-sortierbar::after { content: " \2195"; opacity: .35; font-weight: 400; }
 th.radar-sortierbar[aria-sort="ascending"]::after { content: " \25B2"; opacity: .8; }
 th.radar-sortierbar[aria-sort="descending"]::after { content: " \25BC"; opacity: .8; }
+
+/* 18.12.2026: alle Tabellen der Statistik zentriert (Nutzer-Wunsch) */
+.radar-statistik__tabelle th,
+.radar-statistik__tabelle td,
+.radar-statistik__tabelle .zahl,
+.radar-statistik__details th,
+.radar-statistik__details td { text-align: center; }
+.radar-statistik__details td, .radar-statistik__details th { padding: .2em .6em; }
+.radar-statistik__tabelle caption { text-align: left; }
