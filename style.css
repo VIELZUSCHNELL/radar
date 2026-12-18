@@ -115,6 +115,9 @@ main.radar-statistik caption { font-size: 1rem; }
 .radar-statistik__tabelle th,
 .radar-statistik__tabelle td { padding: .45em .6em; border-bottom: 1px solid var(--radar-linie); text-align: left; white-space: nowrap; }
 .radar-statistik__tabelle .zahl { text-align: right; font-variant-numeric: tabular-nums; }
+.radar-statistik__tabelle th.mitte,
+.radar-statistik__tabelle td.mitte { text-align: center; font-variant-numeric: tabular-nums; }
+.radar-statistik__einheit { font-weight: 400; font-size: .85em; }
 .radar-statistik__tabelle tr.ist-aktiv td { background: var(--radar-flaeche); font-weight: 600; }
 .radar-statistik__filter { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
 .radar-statistik__filter input[type="date"] { margin-left: .5em; padding: .25em .4em; font: inherit; }

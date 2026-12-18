@@ -247,19 +247,19 @@ function zuSchnell(d) {
 	}
 	d.zu_schnell.forEach((z) => {
 		const diff = z.kmh - z.limit;
-		const kmh = el('td', ' km/h', 'zahl');
-		kmh.prepend(el('strong', z.kmh));
+		const kmh = el('td', null, 'mitte');
+		kmh.appendChild(el('strong', z.kmh));
 		const datum = el('td', kurzDatum(z.zeitpunkt.slice(0, 10)));
 		datum.dataset.wert = z.zeitpunkt;             // zum Sortieren
 		tbody.appendChild(zeile([
 			datum,
 			el('td', z.zeitpunkt.slice(11, 19)),
 			kmh,
-			el('td', z.limit, 'zahl'),
 			el('td', diff > 0 ? '+' + diff + ' km/h' : '–', 'zahl radar-statistik__plus'),
-			el('td', z.standort),
-			el('td', z.entfernung != null ? z.entfernung + ' m' : '–', 'zahl'),   // fehlt bei alten Einträgen
 			el('td', z.richtung === 'k' ? 'kommt' : z.richtung === 'g' ? 'geht' : '–'),
+			el('td', z.limit, 'zahl'),
+			el('td', z.entfernung != null ? z.entfernung + ' m' : '–', 'zahl'),   // fehlt bei alten Einträgen
+			el('td', z.standort),
 		]));
 	});
 }
